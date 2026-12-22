@@ -42,7 +42,7 @@ markup the service leaves untranslated, and back:
 | `XmlPlaceholders` | `Hello, <x id="0"/>!` | DeepL (`tag_handling=xml`, `ignore_tags=x`) |
 
 The answer is read leniently: what the service did to the placeholders is checked by the translator, text by text,
-so one bad text of a batch fails alone and goes to the next provider. The spaces around the source are kept, line
+so one bad text of a request fails alone and goes to the next provider. The spaces around the source are kept, line
 breaks survive HTML, entities are decoded. `Markup\Words::in($pattern)` tells whether a text has words at all; one
 of digits and punctuation is not worth a request.
 
@@ -60,6 +60,22 @@ so the processes of a web server share it.
 ## Batches
 
 `Batch\Chunks` splits texts into requests a service takes: at most so many texts and so much size, the keys kept.
+
+`Batch\Requests` answers a `TranslationRequest` with it, so a provider only says how to send a list of texts:
+
+```php
+$requests = new Requests(new HtmlPlaceholders(), new Chunks(100, 10_000), mb_strlen(...));
+
+return $requests->translate($request, fn (array $texts, ?string $context): array => array_map(
+    fn (TranslatedText $text) => new Answer($text->text, LocaleMatcher::locale($text->detectedLanguage)),
+    $this->client->translate($texts, $target, $source),
+));
+```
+
+- Texts without words are not sent. With `contexts: true` (DeepL) texts of different contexts go in requests of their own.
+- When the service fails midway (its quota has run out), what it translated is kept and the rest goes to the next
+  provider; when it translated nothing, its exception is thrown.
+- A text missing in the answer fails alone.
 
 ## Testing
 
