@@ -28,7 +28,8 @@ $this->http = $http->named('DeepL');
   `RetryPolicy::none()` turns retries off.
 - The message of an error answer is read in the shapes the services use (`Http\ErrorAnswer`): Google and Azure
   `{"error": {"message"}}`, OAuth `{"error", "error_description"}`, LibreTranslate `{"error"}`, DeepL
-  `{"message"}`, Amazon `{"__type", "message"}`. The type is kept in `TransportException::$errorType`.
+  `{"message"}`, Amazon `{"__type", "message"}`. The type is kept in `TransportException::$errorType`. The start of
+  the answer as it came is in `TransportException::$answer`: some services put the real reason beside the message.
 - Headers never get into exceptions: keys, tokens and signatures stay out of logs.
 
 ## Placeholders

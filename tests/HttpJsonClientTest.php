@@ -86,6 +86,7 @@ final class HttpJsonClientTest extends TestCase
             $this->assertSame('Amazon Translate answered HTTP 400: UnsupportedLanguagePairException: en to xx', $exception->getMessage());
             $this->assertSame(400, $exception->getCode());
             $this->assertSame('UnsupportedLanguagePairException', $exception->errorType);
+            $this->assertSame('{"__type":"x#UnsupportedLanguagePairException","message":"en to xx"}', $exception->answer);
         }
 
         $this->assertCount(1, $http->requests);
