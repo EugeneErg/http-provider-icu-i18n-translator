@@ -18,6 +18,7 @@ use function http_build_query;
 use function is_array;
 use function json_decode;
 use function json_encode;
+use function mb_substr;
 use function usleep;
 
 use const JSON_THROW_ON_ERROR;
@@ -154,7 +155,7 @@ final readonly class HttpJsonClient
             $error = ErrorAnswer::read($content);
 
             if (!$this->retryPolicy->shouldRetry($status, $attempt, $error->type)) {
-                throw new TransportException("{$this->service} answered HTTP {$status}: {$error}", $status, $error->type);
+                throw new TransportException("{$this->service} answered HTTP {$status}: {$error}", $status, $error->type, answer: mb_substr($content, 0, 500));
             }
 
             ($this->sleep)($this->retryPolicy->delay($attempt, $response->getHeaderLine('Retry-After')));
